@@ -61,8 +61,8 @@
             <label><span>Prefixo da equipe <b>*</b></span><select name="teamPrefix" id="teamPrefix" required><option value="">Selecione o prefixo</option></select></label>
             <label id="boTcoField"><span>Número do BO/TCO</span><input name="boTco" placeholder="Ex.: 00202126/2026"></label>
             <label><span>Data <b>*</b></span><div class="native-field"><input type="date" name="date" required></div></label>
-            <label><span>Horário <b>*</b></span><div class="native-field"><input type="time" name="time" required></div></label>
-            <label class="service-only" hidden><span>Horário de encerramento <b>*</b></span><div class="native-field"><input type="time" name="endTime"></div></label>
+            <label><span>Horário <b>*</b></span><div class="native-field"><input type="time" name="time" value="00:00" required></div></label>
+            <label class="service-only" hidden><span>Horário de encerramento <b>*</b></span><div class="native-field"><input type="time" name="endTime" value="00:00"></div></label>
             <label class="service-only" hidden><span>Local do serviço <b>*</b></span><input name="serviceLocation" placeholder="Ex.: 3º BPM"></label>
             <label class="service-only" hidden><span>Tipo de serviço <b>*</b></span><select name="serviceType"><option value="ordinary">Ordinário</option><option value="planned">Planejada</option><option value="operation">Operação</option></select></label>
             <label class="service-only" id="serviceOperationField" hidden><span>Nome da operação <b>*</b></span><input name="serviceOperationName" placeholder="Ex.: Operação em Apoio da Delegacia X"><small class="field-help">Você pode escrever com ou sem a palavra “Operação”.</small></label>
@@ -103,13 +103,19 @@
           </div>
           </div>
           <div id="serviceDetails" class="service-details" hidden>
-            <div class="repeat-section">
-              <div class="repeat-title"><div><h3>Equipe de serviço</h3><p>Informe posto/graduação e nome na ordem da composição.</p></div><button type="button" class="add-btn" id="addServicePerson">＋ Adicionar</button></div>
+            <div class="repeat-section report-team-section">
+              <div class="repeat-title"><div><h3>Equipe de serviço</h3><p>Informe posto/graduação e nome na ordem da composição.</p></div><button type="button" class="add-btn" id="addServicePerson">＋ Adicionar policial</button></div>
               <div id="servicePersonList" class="repeat-list"></div>
             </div>
             <div class="section-divider"></div>
             <div class="repeat-title"><div><h3>Produtividade do serviço</h3><p>Marque somente os itens com resultado diferente de zero.</p></div></div>
             <div id="serviceStats" class="service-stats"></div>
+          </div>
+          <div id="standardTeamDetails" class="report-team-section" hidden>
+            <div class="repeat-section">
+              <div class="repeat-title"><div><h3>Equipe de serviço</h3><p>Informe posto/graduação e nome na ordem da composição.</p></div><button type="button" class="add-btn" id="addReportPerson">＋ Adicionar policial</button></div>
+              <div id="reportPersonList" class="repeat-list"></div>
+            </div>
           </div>
         </div>
 

@@ -25,7 +25,7 @@ const REPORT_TYPES = {
   traffic: {
     title: 'RELATÓRIO DE TRÂNSITO', noun: 'trânsito', step1: 'Dados do atendimento', step2: 'Natureza da infração',
     page1: 'Dados do atendimento de trânsito', page1Help: 'Informações básicas da fiscalização ou do sinistro.', location: 'Local do fato ou fiscalização',
-    page2: 'Natureza da ocorrência', nature: ['Natureza / enquadramento', 'Selecione uma das infrações cadastradas do CTB.'], person: ['Condutores / envolvidos', 'Informe nome completo e idade, quando disponível.'], material: ['Veículos / documentos', 'Informe placa, modelo, cor e documentos recolhidos.'], history: 'Histórico da fiscalização',
+    page2: 'Natureza da ocorrência', nature: ['Natureza / enquadramento', 'Pesquise pelo artigo ou descrição. A autuação pela PM depende de designação/convênio e da competência sobre a via.'], person: ['Condutores / envolvidos', 'Informe nome completo e idade, quando disponível.'], material: ['Veículos / documentos', 'Informe placa, modelo, cor e documentos recolhidos.'], history: 'Histórico da fiscalização',
     placeholders: ['Art. 230, IV, do CTB', 'Nome completo', 'Idade', 'Honda CG 160, placa ABC1D23, cor preta']
   }
 };
@@ -36,37 +36,193 @@ const SERVICE_STATS = [
   ['removal', 'Remoção Veículo', true], ['conducted', 'Pessoas conduzidas']
 ];
 const TRAFFIC_INFRACTIONS = [
-  'Art. 162, I, do CTB — Dirigir sem possuir CNH, PPD ou ACC — Multa: R$ 880,41',
-  'Art. 162, II, do CTB — Dirigir com habilitação cassada ou suspensa — Multa: R$ 880,41',
-  'Art. 162, III, do CTB — Dirigir com categoria diferente da exigida — Multa: R$ 586,94',
-  'Art. 162, V, do CTB — Dirigir com habilitação vencida há mais de 30 dias — Multa: R$ 293,47',
-  'Art. 163 c/c Art. 162 do CTB — Entregar a direção a pessoa não habilitada ou irregular — Multa: conforme a irregularidade do art. 162',
-  'Art. 164 c/c Art. 162 do CTB — Permitir posse do veículo a pessoa não habilitada ou irregular — Multa: conforme a irregularidade do art. 162',
-  'Art. 165 do CTB — Dirigir sob influência de álcool ou outra substância psicoativa — Multa: R$ 2.934,70',
-  'Art. 165-A do CTB — Recusar teste, exame clínico, perícia ou outro procedimento — Multa: R$ 2.934,70',
-  'Art. 167 do CTB — Deixar de usar cinto de segurança — Multa: R$ 195,23',
-  'Art. 168 do CTB — Transportar criança sem observar as normas de segurança — Multa: R$ 293,47',
-  'Art. 169 do CTB — Dirigir sem atenção ou sem os cuidados indispensáveis — Multa: R$ 88,38',
-  'Art. 170 do CTB — Dirigir ameaçando pedestres ou demais veículos — Multa: R$ 293,47',
-  'Art. 175 do CTB — Realizar manobra perigosa, arrancada brusca ou derrapagem — Multa: R$ 2.934,70',
-  'Art. 181 do CTB — Estacionar em desacordo com a regulamentação — Multa: conforme o inciso e a situação',
-  'Art. 182 do CTB — Parar em desacordo com a regulamentação — Multa: conforme o inciso e a situação',
-  'Art. 195 do CTB — Desobedecer às ordens da autoridade ou do agente de trânsito — Multa: R$ 195,23',
-  'Art. 208 do CTB — Avançar sinal vermelho ou sinal de parada obrigatória — Multa: R$ 293,47',
-  'Art. 218 do CTB — Transitar em velocidade superior à máxima permitida — Multa: R$ 130,16, R$ 195,23 ou R$ 880,41, conforme o percentual excedido',
-  'Art. 230, IV, do CTB — Conduzir veículo sem placa de identificação — Multa: R$ 293,47',
-  'Art. 230, V, do CTB — Conduzir veículo não registrado e devidamente licenciado — Multa: R$ 293,47',
-  'Art. 230, IX, do CTB — Conduzir veículo sem equipamento obrigatório ou com ele ineficiente — Multa: R$ 195,23',
-  'Art. 230, XVIII, do CTB — Conduzir veículo em mau estado de conservação — Multa: R$ 195,23',
-  'Art. 232 do CTB — Conduzir veículo sem os documentos de porte obrigatório — Multa: R$ 88,38',
-  'Art. 244, I, do CTB — Conduzir motocicleta sem capacete de segurança — Multa: R$ 293,47',
-  'Art. 244, II, do CTB — Transportar passageiro sem capacete ou fora do assento adequado — Multa: R$ 293,47',
-  'Art. 244, V, do CTB — Transportar criança menor de 10 anos em motocicleta — Multa: R$ 293,47',
-  'Art. 250, I, do CTB — Deixar de manter acesa a luz baixa nas situações obrigatórias — Multa: R$ 130,16',
-  'Art. 252, IV, do CTB — Dirigir usando calçado que não se firme nos pés — Multa: R$ 130,16',
-  'Art. 252, V, do CTB — Dirigir com apenas uma das mãos fora das situações permitidas — Multa: R$ 130,16',
-  'Art. 252, VI, do CTB — Dirigir utilizando fones nos ouvidos — Multa: R$ 130,16',
-  'Art. 252, parágrafo único, do CTB — Dirigir segurando ou manuseando telefone celular — Multa: R$ 293,47'
+  'Art. 162, I, do CTB — Dirigir sem CNH, PPD ou ACC',
+  'Art. 162, II, do CTB — Dirigir com CNH, PPD ou ACC cassada ou suspensa',
+  'Art. 162, III, do CTB — Dirigir com categoria diferente da exigida',
+  'Art. 162, V, do CTB — Dirigir com habilitação vencida há mais de 30 dias',
+  'Art. 162, VI, do CTB — Dirigir sem usar lentes corretoras, aparelho auxiliar ou adaptação exigida',
+  'Art. 162, VII, do CTB — Dirigir sem cursos especializados ou sem autorização específica exigidos',
+  'Art. 163 c/c art. 162 do CTB — Entregar a direção a condutor em situação irregular',
+  'Art. 164 c/c art. 162 do CTB — Permitir que condutor em situação irregular tome posse do veículo',
+  'Art. 165 do CTB — Dirigir sob influência de álcool ou substância psicoativa',
+  'Art. 165-A do CTB — Recusar teste, exame clínico, perícia ou procedimento para verificar influência de álcool/substância',
+  'Art. 165-B do CTB — Dirigir veículo das categorias C, D ou E sem exame toxicológico periódico',
+  'Art. 165-C do CTB — Deixar de realizar o exame toxicológico após 30 dias do vencimento do prazo',
+  'Art. 165-D do CTB — Não comprovar a realização do exame toxicológico periódico',
+  'Art. 166 do CTB — Confiar ou entregar veículo a pessoa sem condições de dirigi-lo com segurança',
+  'Art. 167 do CTB — Deixar condutor ou passageiro de usar cinto de segurança',
+  'Art. 168 do CTB — Transportar criança sem observar as normas de segurança',
+  'Art. 169 do CTB — Dirigir sem atenção ou sem os cuidados indispensáveis',
+  'Art. 170 do CTB — Dirigir ameaçando pedestres ou demais veículos',
+  'Art. 171 do CTB — Usar veículo para arremessar água ou detritos sobre pedestres/veículos',
+  'Art. 172 do CTB — Atirar do veículo ou abandonar na via objetos/substâncias',
+  'Art. 173 do CTB — Disputar corrida (racha)',
+  'Art. 174 do CTB — Promover ou participar de competição, evento ou exibição sem autorização',
+  'Art. 175 do CTB — Utilizar veículo para exibir manobra perigosa',
+  'Art. 176, I, do CTB — Envolvido em sinistro com vítima deixar de prestar/providenciar socorro',
+  'Art. 176, II, do CTB — Envolvido em sinistro com vítima deixar de adotar medidas para evitar perigo',
+  'Art. 176, III, do CTB — Envolvido em sinistro com vítima deixar de preservar o local',
+  'Art. 176, IV, do CTB — Envolvido em sinistro com vítima deixar de remover o veículo quando determinado',
+  'Art. 176, V, do CTB — Envolvido em sinistro com vítima deixar de identificar-se ou prestar informações',
+  'Art. 177 do CTB — Deixar de prestar socorro à vítima quando solicitado pela autoridade/agente',
+  'Art. 178 do CTB — Deixar de remover veículo envolvido em sinistro sem vítima quando necessário',
+  'Art. 179, I, do CTB — Reparar veículo na via, em pista de rolamento de rodovia/via rápida',
+  'Art. 179, II, do CTB — Reparar veículo na via, salvo impedimento e sinalização adequada',
+  'Art. 180 do CTB — Ter veículo imobilizado na via por falta de combustível',
+  'Art. 181, I, do CTB — Estacionar afastado da guia da calçada (meio-fio) de 50 cm a 1 m',
+  'Art. 181, II, do CTB — Estacionar afastado da guia da calçada a mais de 1 m',
+  'Art. 181, III, do CTB — Estacionar no acostamento, salvo força maior',
+  'Art. 181, IV, do CTB — Estacionar em desacordo com as posições estabelecidas no CTB',
+  'Art. 181, V, do CTB — Estacionar na pista de rolamento de estrada/rodovia/via de trânsito rápido',
+  'Art. 181, VI, do CTB — Estacionar junto a hidrante, registro de água ou tampa de poço sinalizados',
+  'Art. 181, VII, do CTB — Estacionar nos acostamentos de rodovias/estradas, salvo força maior',
+  'Art. 181, VIII, do CTB — Estacionar no passeio, faixa de pedestres, ciclovia, ilha, refúgio ou canteiro',
+  'Art. 181, IX, do CTB — Estacionar sobre/impedindo acesso a guia rebaixada',
+  'Art. 181, X, do CTB — Estacionar impedindo a movimentação de outro veículo',
+  'Art. 181, XI, do CTB — Estacionar ao lado de outro veículo em fila dupla',
+  'Art. 181, XII, do CTB — Estacionar na área de cruzamento, prejudicando a circulação',
+  'Art. 181, XIII, do CTB — Estacionar onde houver sinalização proibitiva',
+  'Art. 181, XIV, do CTB — Estacionar em viaduto, ponte ou túnel',
+  'Art. 181, XV, do CTB — Estacionar na contramão de direção',
+  'Art. 181, XVI, do CTB — Estacionar em aclive/declive sem freio de estacionamento/calço',
+  'Art. 181, XVII, do CTB — Estacionar em desacordo com condições/posições da sinalização',
+  'Art. 181, XVIII, do CTB — Estacionar em local/horário proibido especificamente pela sinalização',
+  'Art. 181, XIX, do CTB — Estacionar em vaga de estacionamento regulamentado sem credencial',
+  'Art. 181, XX, do CTB — Estacionar nas vagas reservadas a pessoa com deficiência/idoso sem credencial',
+  'Art. 182 do CTB — Parar em desacordo com as hipóteses e sinalização previstas no artigo (indicar inciso)',
+  'Art. 183 do CTB — Parar sobre faixa de pedestres na mudança de sinal luminoso',
+  'Art. 184, I, do CTB — Transitar na faixa/pista da direita exclusiva para determinado tipo de veículo',
+  'Art. 184, II, do CTB — Transitar na faixa/pista da esquerda exclusiva para determinado tipo de veículo',
+  'Art. 184, III, do CTB — Transitar em faixa/pista exclusiva de transporte público coletivo',
+  'Art. 185, I, do CTB — Deixar de conservar veículo na faixa a ele destinada pela sinalização',
+  'Art. 185, II, do CTB — Deixar de conservar veículo lento/maior na faixa da direita',
+  'Art. 186, I, do CTB — Transitar pela contramão em via de sentido único',
+  'Art. 186, II, do CTB — Transitar pela contramão em via de sentido duplo, salvo ultrapassagem permitida',
+  'Art. 187, I, do CTB — Transitar em local/horário não permitido pela regulamentação',
+  'Art. 187, II, do CTB — Transitar com veículo de carga em local/horário não permitido',
+  'Art. 188 do CTB — Transitar ao lado de outro veículo, interrompendo/perturbando o trânsito',
+  'Art. 189 do CTB — Deixar de dar passagem a veículo de emergência devidamente identificado',
+  'Art. 190 do CTB — Seguir veículo em serviço de urgência, aproveitando-se para passar à frente',
+  'Art. 191 do CTB — Forçar passagem entre veículos que transitam em sentidos opostos',
+  'Art. 192 do CTB — Deixar de guardar distância de segurança lateral/frontal',
+  'Art. 193 do CTB — Transitar sobre calçada, passeio, ciclovia, canteiro, ilha ou refúgio',
+  'Art. 194 do CTB — Transitar em marcha à ré, salvo pequenas manobras e sem risco',
+  'Art. 195 do CTB — Desobedecer às ordens da autoridade/agente de trânsito',
+  'Art. 196 do CTB — Deixar de indicar com antecedência manobra de mudança de direção/faixa',
+  'Art. 197 do CTB — Deixar de deslocar o veículo para a faixa adequada antes de manobra',
+  'Art. 198 do CTB — Deixar de dar passagem pela esquerda quando solicitado',
+  'Art. 199 do CTB — Ultrapassar pela direita, salvo exceção legal',
+  'Art. 200 do CTB — Ultrapassar pela direita veículo de transporte coletivo/escolar parado para embarque/desembarque',
+  'Art. 201 do CTB — Deixar de guardar distância lateral de bicicleta ao ultrapassar',
+  'Art. 202, I, do CTB — Ultrapassar pelo acostamento',
+  'Art. 202, II, do CTB — Ultrapassar em interseção ou passagem de nível',
+  'Art. 203 do CTB — Ultrapassar pela contramão em local/situação proibidos (indicar inciso)',
+  'Art. 204 do CTB — Deixar de parar no acostamento à direita para cruzar/passar linha férrea',
+  'Art. 205 do CTB — Ultrapassar veículo em cortejo/desfile/formação militar sem autorização',
+  'Art. 206, I, do CTB — Executar operação de retorno em local proibido',
+  'Art. 206, II, do CTB — Executar retorno em curvas, aclives/declives, pontes, viadutos/túneis',
+  'Art. 206, III, do CTB — Executar retorno em local com sinalização proibitiva',
+  'Art. 206, IV, do CTB — Executar retorno em interseção prejudicando a circulação/segurança',
+  'Art. 206, V, do CTB — Executar retorno passando por cima de calçada, passeio, ilha ou canteiro',
+  'Art. 207 do CTB — Executar conversão à direita/esquerda em local proibido',
+  'Art. 208 do CTB — Avançar sinal vermelho ou parada obrigatória',
+  'Art. 209 do CTB — Transpor bloqueio viário ou deixar de entrar em área de pesagem',
+  'Art. 209-A do CTB — Evadir-se da cobrança pelo uso de rodovia/via urbana (pedágio/free flow)',
+  'Art. 210 do CTB — Transpor, sem autorização, bloqueio viário policial',
+  'Art. 211 do CTB — Ultrapassar veículos em fila junto a sinal luminoso, cancela, bloqueio ou obstáculo',
+  'Art. 212 do CTB — Deixar de parar antes de transpor linha férrea',
+  'Art. 213, I, do CTB — Deixar de parar bloqueando interseção/faixa de pedestres',
+  'Art. 213, II, do CTB — Impedir obstrução de marcha de cortejo/desfile/formação militar',
+  'Art. 214 do CTB — Deixar de dar preferência a pedestre/veículo não motorizado (indicar inciso)',
+  'Art. 215 do CTB — Deixar de dar preferência em interseção/fluxo de circulação (indicar inciso)',
+  'Art. 216 do CTB — Entrar/sair de fila de veículos estacionados sem dar preferência a pedestres e outros veículos',
+  'Art. 217 do CTB — Entrar/sair de área lindeira sem posicionamento adequado e sem precaução',
+  'Art. 218, I, do CTB — Transitar até 20% acima da velocidade máxima',
+  'Art. 218, II, do CTB — Transitar mais de 20% até 50% acima da velocidade máxima',
+  'Art. 218, III, do CTB — Transitar mais de 50% acima da velocidade máxima',
+  'Art. 219 do CTB — Transitar em velocidade inferior à metade da máxima, obstruindo o trânsito',
+  'Art. 220 do CTB — Deixar de reduzir velocidade nas situações previstas (indicar inciso)',
+  'Art. 221 do CTB — Portar placa em desacordo com especificações/modelos do CONTRAN',
+  'Art. 222 do CTB — Deixar de manter funcionando luz de placa/luzes de direção em emergência',
+  'Art. 223 do CTB — Transitar com farol desregulado ou luz alta perturbando outros condutores',
+  'Art. 224 do CTB — Fazer uso de luz alta em vias com iluminação pública',
+  'Art. 225 do CTB — Deixar de sinalizar obstáculo/perigo na via ou remover sinalização temporária',
+  'Art. 226 do CTB — Deixar de retirar veículo do local após remoção do dispositivo de segurança',
+  'Art. 227 do CTB — Usar buzina em situação/local/horário proibido (indicar inciso)',
+  'Art. 228 do CTB — Usar no veículo equipamento de som em volume/frequência não autorizados',
+  'Art. 229 do CTB — Usar aparelho de alarme/sinalização em desacordo com normas',
+  'Art. 230, I, do CTB — Conduzir veículo com dispositivo antirradar',
+  'Art. 230, II, do CTB — Conduzir veículo transportando passageiros em compartimento de carga',
+  'Art. 230, III, do CTB — Conduzir veículo com dispositivo de iluminação/sinalização alterado',
+  'Art. 230, IV, do CTB — Conduzir veículo sem qualquer uma das placas de identificação',
+  'Art. 230, V, do CTB — Conduzir veículo não registrado e devidamente licenciado',
+  'Art. 230, VI, do CTB — Conduzir veículo com placa ilegível/sem legibilidade/visibilidade',
+  'Art. 230, VII, do CTB — Conduzir veículo com cor/característica alterada sem registro',
+  'Art. 230, VIII, do CTB — Conduzir veículo sem documento de licenciamento quando obrigatório',
+  'Art. 230, IX, do CTB — Conduzir veículo sem equipamento obrigatório ou com equipamento ineficiente/inoperante',
+  'Art. 230, X, do CTB — Conduzir veículo com equipamento obrigatório em desacordo com o CONTRAN',
+  'Art. 230, XI, do CTB — Conduzir veículo com descarga livre/silenciador defeituoso ou ausente',
+  'Art. 230, XII, do CTB — Conduzir veículo com equipamento/sistema de iluminação/sinalização alterado',
+  'Art. 230, XIII, do CTB — Conduzir veículo com registrador de velocidade/tempo viciado ou defeituoso',
+  'Art. 230, XIV, do CTB — Conduzir veículo sem acionar limpador de para-brisa sob chuva',
+  'Art. 230, XV, do CTB — Conduzir veículo sem equipamento de controle de emissão de gases/ruído',
+  'Art. 230, XVI, do CTB — Conduzir veículo com equipamento de controle de emissão inoperante/defeituoso',
+  'Art. 230, XVII, do CTB — Conduzir veículo com registrador de velocidade/tempo em desacordo com regulamentação',
+  'Art. 230, XVIII, do CTB — Conduzir veículo em mau estado de conservação comprometendo segurança',
+  'Art. 230, XIX, do CTB — Conduzir veículo sem acionar limpador de para-brisa',
+  'Art. 230, XX, do CTB — Conduzir veículo sem portar autorização para condução de escolares',
+  'Art. 230, XXI, do CTB — Conduzir veículo de carga com falta/defeito em equipamento obrigatório',
+  'Art. 230, XXII, do CTB — Conduzir veículo com defeito no sistema de iluminação/sinalização',
+  'Art. 230, XXIII, do CTB — Conduzir veículo em desacordo com autorização especial de trânsito',
+  'Art. 231 do CTB — Transitar com veículo nas condições especificadas (indicar inciso: dimensão, carga, lotação, etc.)',
+  'Art. 232 do CTB — Conduzir veículo sem documentos de porte obrigatório',
+  'Art. 233 do CTB — Deixar de efetuar registro de veículo no prazo legal',
+  'Art. 234 do CTB — Falsificar/adulterar documento de habilitação ou identificação do veículo',
+  'Art. 235 do CTB — Conduzir pessoas/animais/carga nas partes externas do veículo',
+  'Art. 236 do CTB — Rebocar outro veículo com cabo flexível ou corda, salvo emergência',
+  'Art. 237 do CTB — Transitar com veículo em desacordo com especificações/inscrição/sinalização exigidas',
+  'Art. 238 do CTB — Recusar entrega de documentos à autoridade/agente mediante recibo',
+  'Art. 239 do CTB — Retirar do local veículo legalmente retido para regularização sem permissão',
+  'Art. 240 do CTB — Deixar responsável de promover baixa de veículo irrecuperável ou desmontado',
+  'Art. 241 do CTB — Deixar de atualizar cadastro de registro/licenciamento/habilitação',
+  'Art. 242 do CTB — Fazer falsa declaração de domicílio para registro/licenciamento/habilitação',
+  'Art. 243 do CTB — Deixar empresa seguradora de comunicar perda total e devolver placas/documentos',
+  'Art. 244, I, do CTB — Conduzir motocicleta/motoneta/ciclomotor sem capacete ou vestuário exigido',
+  'Art. 244, II, do CTB — Transportar passageiro sem capacete ou fora do assento adequado',
+  'Art. 244, III, do CTB — Fazer malabarismo/equilibrar-se em uma roda',
+  'Art. 244, IV, do CTB — Conduzir motocicleta com faróis apagados',
+  'Art. 244, V, do CTB — Transportar criança menor de 10 anos ou sem condições de cuidar da própria segurança',
+  'Art. 244, VI, do CTB — Rebocar outro veículo',
+  'Art. 244, VII, do CTB — Conduzir sem segurar o guidom com ambas as mãos, salvo sinalização',
+  'Art. 244, VIII, do CTB — Transportar carga incompatível com especificações da motocicleta',
+  'Art. 244, IX, do CTB — Efetuar transporte remunerado de mercadorias sem autorização/equipamento exigido',
+  'Art. 244, X, do CTB — Conduzir ciclomotor em via de trânsito rápido/rodovia não permitida ou sem acostamento',
+  'Art. 244, XI, do CTB — Conduzir ciclomotor sem habilitação, registro/licenciamento ou equipamento obrigatório',
+  'Art. 245 do CTB — Utilizar a via para depósito de mercadorias/materiais/veículos sem autorização',
+  'Art. 246 do CTB — Deixar de sinalizar obstáculo à livre circulação/segurança de veículos e pedestres',
+  'Art. 247 do CTB — Deixar de conduzir veículo de tração/propulsão humana/animal pelo bordo da pista',
+  'Art. 248 do CTB — Transportar em veículo de passageiros carga excedente em desacordo com o CTB',
+  'Art. 249 do CTB — Deixar de manter acesas luzes de posição sob chuva/neblina/cerração/noite',
+  'Art. 250, I, do CTB — Deixar de manter luz baixa nas situações previstas (indicar alínea)',
+  'Art. 250, II, do CTB — Deixar de manter luz de posição à noite ao parar para embarque/desembarque/carga',
+  'Art. 250, III, do CTB — Deixar de manter luz de placa à noite',
+  'Art. 251 do CTB — Utilizar luzes do veículo em desacordo com normas do CONTRAN (indicar inciso)',
+  'Art. 252, I, do CTB — Dirigir com braço do lado de fora',
+  'Art. 252, II, do CTB — Dirigir transportando pessoas/animais à esquerda ou entre braços/pernas',
+  'Art. 252, III, do CTB — Dirigir com incapacidade física/mental temporária que comprometa segurança',
+  'Art. 252, IV, do CTB — Dirigir usando calçado que não se firme nos pés ou comprometa pedais',
+  'Art. 252, V, do CTB — Dirigir com apenas uma das mãos, salvo exceções legais',
+  'Art. 252, VI, do CTB — Dirigir utilizando fones conectados a aparelho sonoro/telefone',
+  'Art. 252, parágrafo único, do CTB — Dirigir segurando/manuseando telefone celular',
+  'Art. 253 do CTB — Bloquear a via com veículo',
+  'Art. 253-A do CTB — Usar veículo para interromper/restringir circulação sem autorização',
+  'Art. 254, I, do CTB — Pedestre permanecer/andar na pista de rolamento fora das exceções',
+  'Art. 254, II, do CTB — Pedestre cruzar pista em viaduto, ponte ou túnel, salvo permissão',
+  'Art. 254, III, do CTB — Pedestre atravessar dentro da área de cruzamento sem permissão',
+  'Art. 254, IV, do CTB — Pedestre usar via em agrupamento/evento sem licença, perturbando o trânsito',
+  'Art. 254, V, do CTB — Pedestre andar fora da faixa/passarela/passagem própria',
+  'Art. 254, VI, do CTB — Pedestre desobedecer à sinalização específica',
+  'Art. 255 do CTB — Conduzir bicicleta em passeio proibido ou de forma agressiva'
 ];
 $('#trafficInfractions').innerHTML = TRAFFIC_INFRACTIONS.map(item => `<option value="${item}"></option>`).join('');
 const CIA_CITIES = {
@@ -178,10 +334,20 @@ ${procedure}${materialText ? ` Durante a ação, foram relacionados os seguintes
 [Informar o desfecho da ocorrência, as orientações prestadas e eventual condução à autoridade competente].`;
 }
 
+function buildTeamBlock(prefix) {
+  const selector = reportType === 'service' ? '#servicePersonList [data-type="servicePerson"]' : '#reportPersonList [data-type="reportPerson"]';
+  const people = $$(selector).map(row => {
+    const name = $('input', row).value.trim();
+    return name ? `- ${name.toLocaleUpperCase('pt-BR')}` : '';
+  }).filter(Boolean);
+  return `*EQUIPE*\n- ${prefix || 'ROCAM00'}${people.length ? `\n${people.join('\n')}` : ''}`;
+}
+
 function buildReport() {
   const d = Object.fromEntries(new FormData(form));
   if (reportType === 'service') return buildServiceReport(d);
   if (reportType === 'traffic') return buildTrafficReport(d);
+  const teamBlock = buildTeamBlock(d.teamPrefix);
   const natures = values('nature').map(sentenceCase);
   const materials = values('material').map(sentenceCase);
   const people = $$('[data-type="person"]').map(row => {
@@ -216,8 +382,7 @@ function buildReport() {
 *PROTOCOLO:*
 - ${formatDocumentNumber(d.protocol) || 'xxxx'}${d.boTco ? `\n- BO/TCO: ${formatDocumentNumber(d.boTco)}` : ''}
 
-*EQUIPE:*
-- ${d.teamPrefix || 'ROCAM00'}
+${teamBlock}
 
 *DATA:*
 - ${formatDate(d.date)}
@@ -282,6 +447,7 @@ function buildTrafficReport(d) {
   const address = [streetAddress, d.district].filter(Boolean).join(', ') || 'Endereço não informado';
   const history = d.history?.trim() || 'Descreva a dinâmica da fiscalização e as medidas administrativas adotadas.';
   const trafficTime = d.time ? `${d.time.slice(0, 2)}H:${d.time.slice(3)}` : '00H:00';
+  const teamBlock = buildTeamBlock(d.teamPrefix);
   return `*POLÍCIA MILITAR DO PIAUÍ*
 *DEPARTAMENTO GERAL DE OPERAÇÕES - DGO*
 *COMANDO DE POLICIAMENTO ESPECIALIZADO - CPE*
@@ -289,6 +455,8 @@ function buildTrafficReport(d) {
 *RELATÓRIO DE TRÂNSITO*
 
 *${unit}*
+
+${teamBlock}
 
 *PROTOCOLO:*
 - CICC: ${formatDocumentNumber(d.protocol) || 'S/N'}
@@ -331,6 +499,7 @@ function buildServiceReport(d) {
     const name = $('input', row).value.trim();
     return name ? `${index + 1} - ${name.toLocaleUpperCase('pt-BR')}` : '';
   }).filter(Boolean);
+  const teamLines = [`- ${team}`, ...personnel.map(entry => `- ${entry.replace(/^\d+ - /, '')}`)].join('\n');
   const stats = SERVICE_STATS.map(([key, label, references]) => {
     const enabled = $(`[data-stat="${key}"] .stat-check`).checked;
     let quantity = enabled ? ($(`[data-stat="${key}"] .stat-quantity`).value || '0') : '0';
@@ -347,16 +516,14 @@ function buildServiceReport(d) {
 *${unit}*
 
 *${serviceHeading}*
-*${team}*
+*EQUIPE*
+${teamLines}
 
       *ENCERRAMENTO*
 
 *Data:* ${date}
 *Horário:* ${start} ÀS ${end}H
 *Local:* ${d.serviceLocation || 'Não informado'}
-
-${personnel.length ? personnel.join('\n') : '1 - EQUIPE NÃO INFORMADA'}
-
 
 Equipe *${team}* encerrando o serviço de motopatrulhamento conforme os seguintes dados:
 
@@ -394,24 +561,36 @@ function ensureEmpty(type) {
 $$('[data-add]').forEach(btn => btn.addEventListener('click', () => { addRow(btn.dataset.add); $(`#${btn.dataset.add}List input:last-of-type, #${btn.dataset.add}List select:last-of-type`)?.focus(); }));
 
 function addServicePerson(value = '') {
-  const list = $('#servicePersonList');
+  addPersonToList('servicePersonList', 'servicePerson', value);
+}
+
+function addReportPerson(value = '') {
+  addPersonToList('reportPersonList', 'reportPerson', value);
+}
+
+function addPersonToList(listId, type, value = '') {
+  const list = $(`#${listId}`);
   $('.empty-row', list)?.remove();
   const row = document.createElement('div');
   row.className = 'repeat-row single service-person-row';
-  row.dataset.type = 'servicePerson';
+  row.dataset.type = type;
   row.innerHTML = `<span class="person-order">${list.children.length + 1}</span><input aria-label="Policial" placeholder="SGT ROBERTO" value="${value.toLocaleUpperCase('pt-BR')}"><button type="button" class="remove-btn" aria-label="Remover">×</button>`;
   list.append(row);
   $('input', row).addEventListener('input', event => {
     event.target.value = event.target.value.toLocaleUpperCase('pt-BR');
     updatePreview();
   });
-  $('.remove-btn', row).addEventListener('click', () => { row.remove(); renumberServicePeople(); updatePreview(); });
+  $('.remove-btn', row).addEventListener('click', () => { row.remove(); renumberPeople(listId, type); updatePreview(); });
 }
 
 function renumberServicePeople() {
-  const rows = $$('#servicePersonList [data-type="servicePerson"]');
+  renumberPeople('servicePersonList', 'servicePerson');
+}
+
+function renumberPeople(listId, type) {
+  const rows = $$(`#${listId} [data-type="${type}"]`);
   rows.forEach((row, index) => $('.person-order', row).textContent = index + 1);
-  if (!rows.length) $('#servicePersonList').innerHTML = '<div class="empty-row">Nenhum policial adicionado</div>';
+  if (!rows.length) $(`#${listId}`).innerHTML = '<div class="empty-row">Nenhum policial adicionado</div>';
 }
 
 function addStatReference(statRow) {
@@ -487,6 +666,7 @@ function updateOccurrenceOperationField() {
 }
 
 $('#addServicePerson').addEventListener('click', () => { addServicePerson(); $('#servicePersonList input:last-of-type')?.focus(); });
+$('#addReportPerson').addEventListener('click', () => { addReportPerson(); $('#reportPersonList input:last-of-type')?.focus(); });
 form.elements.serviceType.addEventListener('change', () => { updateServiceOperationField(); updatePreview(); });
 form.elements.teamPrefix.addEventListener('change', () => { updateServiceTypeFromPrefix(); updatePreview(); });
 $('#trafficOperationCheck').addEventListener('change', () => { updateTrafficOperationField(); updatePreview(); });
@@ -528,6 +708,7 @@ function applyReportType(type) {
   $('#materialSection').hidden = isTraffic;
   $('#materialDivider').hidden = isTraffic;
   $('#serviceDetails').hidden = !isService;
+  $('#standardTeamDetails').hidden = isService;
   $('#standardHistoryFields').hidden = isService;
   $('#standardOperationField').hidden = true;
   $('#occurrenceOperationControl').hidden = !isOccurrence;
@@ -551,6 +732,8 @@ function applyReportType(type) {
   ['nature','person','victim','material'].forEach(t => { $(`#${t}List`).innerHTML = ''; ensureEmpty(t); });
   $('#servicePersonList').innerHTML = '';
   renumberServicePeople();
+  $('#reportPersonList').innerHTML = '';
+  renumberPeople('reportPersonList', 'reportPerson');
   createServiceStats();
   updateServiceTypeFromPrefix();
   updateServiceOperationField();

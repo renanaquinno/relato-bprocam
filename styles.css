@@ -70,3 +70,7 @@ body:not(.light) .report-picker::after{background:#111114}body:not(.light) .repo
 
 /* Checkboxes visuais: o input real não pode herdar width:100% e alargar o formulário. */
 .stat-toggle>input,.choice-check>input{width:1px!important;height:1px!important;min-width:1px!important;margin:0;padding:0}
+
+/* Centraliza os dois relatórios disponíveis na tela inicial. */
+.report-picker .report-options{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;margin-left:auto;margin-right:auto}
+@media(max-width:850px){.report-picker .report-options{grid-template-columns:1fr}}

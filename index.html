@@ -33,7 +33,7 @@
       <div class="report-options">
         <button type="button" class="report-card" data-report="service"><span class="report-icon">ϟ</span><small>01</small><h2>Relatório de serviço</h2><p>Faça o encerramento do serviço com a composição da equipe e os dados de produtividade do turno.</p><span class="report-tags"><i>ENCERRAMENTO</i><i>GUARNIÇÃO</i><i>PRODUTIVIDADE</i></span><b>Iniciar relatório <i>→</i></b></button>
         <button type="button" class="report-card" data-report="occurrence"><span class="report-icon">✓</span><small>02</small><h2>Relatório de ocorrência</h2><p>Registre fatos policiais, envolvidos, materiais apreendidos e o histórico completo da atuação da equipe.</p><span class="report-tags"><i>FATOS POLICIAIS</i><i>ENVOLVIDOS</i><i>MATERIAIS</i></span><b>Iniciar relatório <i>→</i></b></button>
-        <button type="button" class="report-card" data-report="traffic"><span class="report-icon">↗</span><small>03</small><h2>Relatório de trânsito</h2><p>Registre fiscalizações de trânsito, infrações do CTB, veículos abordados e as providências adotadas.</p><span class="report-tags"><i>FISCALIZAÇÃO</i><i>CTB</i><i>INFRAÇÕES</i></span><b>Iniciar relatório <i>→</i></b></button>
+        <button type="button" class="report-card" data-report="traffic" hidden><span class="report-icon">↗</span><small>03</small><h2>Relatório de trânsito</h2><p>Registre fiscalizações de trânsito, infrações do CTB, veículos abordados e as providências adotadas.</p><span class="report-tags"><i>FISCALIZAÇÃO</i><i>CTB</i><i>INFRAÇÕES</i></span><b>Iniciar relatório <i>→</i></b></button>
       </div>
     </section>
 
@@ -82,6 +82,13 @@
         <div class="form-page" data-page="2">
           <div class="section-head"><span>02</span><div><h2 id="pageTwoTitle">Envolvidos e materiais</h2><p>Adicione quantos registros forem necessários.</p></div></div>
           <div id="genericDetails">
+          <div id="standardTeamDetails" class="report-team-section" hidden>
+            <div class="repeat-section">
+              <div class="repeat-title"><div><h3>Equipe de serviço</h3><p>Informe os policiais na ordem da composição. O prefixo é selecionado nos dados da ocorrência.</p></div><button type="button" class="add-btn" id="addReportPerson">＋ Adicionar policial</button></div>
+              <div id="reportPersonList" class="repeat-list"></div>
+            </div>
+          </div>
+          <div class="section-divider" id="teamDivider" hidden></div>
           <div class="repeat-section" id="natureSection">
             <div class="repeat-title"><div><h3 id="natureTitle">Natureza</h3><p id="natureHelp">Infrações ou fatos relacionados.</p></div><button type="button" class="add-btn" data-add="nature">＋ Adicionar</button></div>
             <div id="natureList" class="repeat-list"></div>
@@ -101,6 +108,16 @@
             <div class="repeat-title"><div><h3 id="materialTitle">Materiais apreendidos</h3><p id="materialHelp">Descreva objetos e respectivas quantidades.</p></div><button type="button" class="add-btn" data-add="material">＋ Adicionar</button></div>
             <div id="materialList" class="repeat-list"></div>
           </div>
+          <div class="section-divider" id="recoveredMaterialDivider" hidden></div>
+          <div class="repeat-section" id="recoveredMaterialSection" hidden>
+            <div class="repeat-title"><div><h3>Material recuperado</h3><p>Informe veículos/celulares recuperados ou adulterados, com modelo, ano e placa. Não inclua itens apreendidos.</p></div><button type="button" class="add-btn" data-add="materialRecovered">＋ Adicionar</button></div>
+            <div id="materialRecoveredList" class="repeat-list"></div>
+          </div>
+          <div class="section-divider" id="supportDivider" hidden></div>
+          <div class="repeat-section" id="supportSection" hidden>
+            <div class="repeat-title"><div><h3>Apoio</h3><p>Informe a equipe ou unidade que prestou apoio, se houver.</p></div><button type="button" class="add-btn" data-add="support">＋ Adicionar</button></div>
+            <div id="supportList" class="repeat-list"></div>
+          </div>
           </div>
           <div id="serviceDetails" class="service-details" hidden>
             <div class="repeat-section report-team-section">
@@ -110,12 +127,6 @@
             <div class="section-divider"></div>
             <div class="repeat-title"><div><h3>Produtividade do serviço</h3><p>Marque somente os itens com resultado diferente de zero.</p></div></div>
             <div id="serviceStats" class="service-stats"></div>
-          </div>
-          <div id="standardTeamDetails" class="report-team-section" hidden>
-            <div class="repeat-section">
-              <div class="repeat-title"><div><h3>Equipe de serviço</h3><p>Informe posto/graduação e nome na ordem da composição.</p></div><button type="button" class="add-btn" id="addReportPerson">＋ Adicionar policial</button></div>
-              <div id="reportPersonList" class="repeat-list"></div>
-            </div>
           </div>
         </div>
 

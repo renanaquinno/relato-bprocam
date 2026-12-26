@@ -14,7 +14,7 @@ const REPORT_TYPES = {
     title: 'RELATÓRIO DE OCORRÊNCIA', noun: 'ocorrência', step1: 'Dados da ocorrência', step2: 'Envolvidos e materiais',
     page1: 'Dados da ocorrência', page1Help: 'Informações básicas para identificar o atendimento.', location: 'Local da ocorrência',
     page2: 'Envolvidos e materiais', nature: ['Natureza', 'Infrações ou fatos relacionados.'], person: ['Presos / apreendidos', 'Informe nome completo; o relatório exibirá apenas as iniciais.'], material: ['Materiais apreendidos', 'Descreva objetos e respectivas quantidades.'], history: 'Histórico da ocorrência',
-    placeholders: ['Tráfico de Drogas Art. 33 da Lei Nº 11.343/2006', 'Nome completo', 'Idade', '01 Aparelho Celular Marca/Modelo Cor']
+    placeholders: ['Tráfico de Drogas Art. 33 da Lei Nº 11.343/2006', 'Nome completo', 'Idade', 'Descreva o item apreendido']
   },
   service: {
     title: 'RELATÓRIO DE SERVIÇO', noun: 'serviço', step1: 'Dados do serviço', step2: 'Atividades e recursos',
@@ -31,9 +31,10 @@ const REPORT_TYPES = {
 };
 const SERVICE_STATS = [
   ['people', 'Pessoas'], ['motorcycles', 'Motos'], ['cars', 'Carro'],
-  ['firearms', 'Arma de Fogo'], ['ammunition', 'Munições'], ['recovered', 'Veículos recuperados'],
+  ['firearms', 'Arma de Fogo'], ['ammunition', 'Munições'], ['drugs', 'Entorpecentes'],
+  ['recovered', 'Veículos recuperados'], ['phones', 'Celulares recuperados'],
   ['cop', 'COP'], ['tco', 'TCO', true], ['bo', 'B.O.', true], ['ait', 'A.I.T.', true],
-  ['removal', 'Remoção Veículo', true], ['conducted', 'Pessoas conduzidas']
+  ['removal', 'Remoção Veículo'], ['conducted', 'Pessoas conduzidas']
 ];
 const TRAFFIC_INFRACTIONS = [
   'Art. 162, I, do CTB — Dirigir sem CNH, PPD ou ACC',
@@ -348,8 +349,12 @@ function buildReport() {
   if (reportType === 'service') return buildServiceReport(d);
   if (reportType === 'traffic') return buildTrafficReport(d);
   const teamBlock = buildTeamBlock(d.teamPrefix);
-  const natures = values('nature').map(sentenceCase);
-  const materials = values('material').map(sentenceCase);
+  const preserveOccurrenceCase = reportType === 'occurrence';
+  const formatDetail = value => preserveOccurrenceCase ? value.trim() : sentenceCase(value);
+  const natures = values('nature').map(formatDetail);
+  const materials = values('material').map(formatDetail);
+  const recoveredMaterials = values('materialRecovered').map(formatDetail);
+  const supports = values('support').map(formatDetail);
   const people = $$('[data-type="person"]').map(row => {
     const [name, age] = $$('input', row).map(i => i.value.trim());
     if (!name) return '';
@@ -371,6 +376,45 @@ function buildReport() {
   const team = d.teamPrefix ? ` *${d.teamPrefix}*` : '';
   const intro = `Seguindo as determinações do Comandante do BPROCAM, *MAJOR MARCONI*, a equipe${team} da ${cia}/ROCAM, ${employment}, em ${d.city || 'cidade'}/PI, `;
   const history = d.history?.trim() ? d.history.trim() : 'descreva aqui a narrativa dos fatos.';
+  if (reportType === 'occurrence') {
+    const team = $$('[data-type="reportPerson"]').map((row, index) => {
+      const name = $('input', row).value.trim();
+      return name ? `${index + 1} - ${name}` : '';
+    }).filter(Boolean);
+    const fullAddress = `${[d.street, d.number].filter(Boolean).join(', ') || 'Endereço não informado'}, ${d.district || 'bairro não informado'}, ${d.city || 'cidade não informada'}/PI`;
+    const historyText = history;
+    return `*POLÍCIA MILITAR DO PIAUÍ*
+*CPE*
+*BATALHÃO ROCAM*
+*${cia} - ${d.city || 'Teresina'}*
+
+*RELATÓRIO DE OCORRÊNCIA*
+*${d.teamPrefix || 'ROCAM XX'}* 🏍️
+
+*Data:* ${d.date ? new Date(`${d.date}T12:00:00`).toLocaleDateString('pt-BR') : 'XX/XX/XXXX'} 📅
+*Horário:* ${d.time || 'XX:XX'}H 🕒
+*Endereço:* ${fullAddress} 📍
+
+*PROTOCOLO:*
+> 🔖 CICC: ${formatDocumentNumber(d.protocol) || 'Não informado'}
+> 🗂️ B.O./TCO: ${formatDocumentNumber(d.boTco) || 'Não informado'}
+
+*EQUIPE:* 👮 ${d.teamPrefix || 'ROCAMXX / PLDROCAMXX'}
+${team.length ? team.join('\n') : 'Não informada'}
+
+*Natureza:* 🚨
+${natures.length ? natures.map(item => `> ${item}`).join('\n') : 'Não informada'}
+*Preso/Apreendido:* ⛓️ ${people.length ? people.join(', ') : 'Não houve'}
+*Vítima:* 👤 ${victims.length ? victims.join(', ') : 'Não houve'}
+*Material apreendido:* 📦 ${materials.length ? materials.map(item => `${item} (apreendido)`).join('; ') : 'Não houve'}
+*Material recuperado:* 🚘 ${recoveredMaterials.length ? recoveredMaterials.map(item => `${item} (recuperado)`).join('; ') : 'Não houve'}
+*Apoio:* 🚓 ${supports.length ? supports.join('; ') : 'Não houve'}
+
+*HISTÓRICO:* 📝
+${historyText}
+
+*REVISÃO:* ✅ Nome - Posto/Grad`;
+  }
   const commonHeader = `*POLÍCIA MILITAR DO PIAUÍ*
 *DEPARTAMENTO GERAL DE OPERAÇÕES - DGO*
 *COMANDO DE POLICIAMENTO ESPECIALIZADO - CPE*
@@ -499,31 +543,43 @@ function buildServiceReport(d) {
     const name = $('input', row).value.trim();
     return name ? `${index + 1} - ${name.toLocaleUpperCase('pt-BR')}` : '';
   }).filter(Boolean);
-  const teamLines = [`- ${team}`, ...personnel.map(entry => `- ${entry.replace(/^\d+ - /, '')}`)].join('\n');
   const stats = SERVICE_STATS.map(([key, label, references]) => {
     const enabled = $(`[data-stat="${key}"] .stat-check`).checked;
     let quantity = enabled ? ($(`[data-stat="${key}"] .stat-quantity`).value || '0') : '0';
-    const numbers = references && enabled
+    const details = enabled
       ? $$(`[data-stat="${key}"] .stat-reference`).map(input => input.value.trim()).filter(Boolean)
       : [];
-    if (numbers.length && Number(quantity) < numbers.length) quantity = String(numbers.length);
+    if (details.length && Number(quantity) < details.length) quantity = String(details.length);
     const formatted = String(Math.max(0, Number.parseInt(quantity, 10) || 0)).padStart(2, '0');
-    return `> ${label}: ${formatted}${numbers.length ? ` (${numbers.join(', ')})` : ''}`;
+    const detailPrompt = ({
+      firearms: 'informar modelo', drugs: 'informar tipo e peso em g ou kg',
+      recovered: 'informar modelo e ano de fabricação', phones: 'informar modelo',
+      tco: 'informar nº CICC', bo: 'informar nº CICC e B.O.',
+      ait: 'informar artigos e incisos de cada multa'
+    })[key];
+    const emoji = ({
+      people: '🧍', motorcycles: '🏍️', cars: '🚗', firearms: '🔫', ammunition: '💥',
+      drugs: '🌿', recovered: '🚘', phones: '📱', cop: '📄', tco: '📋', bo: '🗂️',
+      ait: '🚦', removal: '🚛', conducted: '⛓️'
+    })[key] || '';
+    const suffix = details.length ? ` (${details.join('; ')})` : (enabled && detailPrompt ? ` (${detailPrompt})` : '');
+    return `> ${emoji} ${label}: ${formatted}${suffix}`;
   }).join('\n');
+  const personnelLines = personnel.length ? personnel.join('\n') : '';
   return `*POLÍCIA MILITAR DO PIAUÍ*
 *CPE*
 *BATALHÃO ROCAM*
 *${unit}*
 
 *${serviceHeading}*
-*EQUIPE*
-${teamLines}
+*${team}* 🏍️
 
-      *ENCERRAMENTO*
+*ENCERRAMENTO*
 
-*Data:* ${date}
-*Horário:* ${start} ÀS ${end}H
-*Local:* ${d.serviceLocation || 'Não informado'}
+*Data:* ${date} 📅
+*Horário:* ${start} ÀS ${end}H 🕒
+*Local:* ${d.serviceLocation || 'Não informado'} 📍
+${personnelLines ? `\n${personnelLines}\n` : ''}
 
 Equipe *${team}* encerrando o serviço de motopatrulhamento conforme os seguintes dados:
 
@@ -532,7 +588,28 @@ ${stats}`;
 }
 
 function updatePreview() {
+  if (reportType === 'occurrence') updateOccurrenceHistoryPlaceholder();
   $('#preview').textContent = buildReport();
+}
+
+function updateOccurrenceHistoryPlaceholder() {
+  const date = form.elements.date.value
+    ? new Date(`${form.elements.date.value}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
+    : 'dia de mês de ano';
+  const time = form.elements.time.value || 'XX:XX';
+  const prefix = form.elements.teamPrefix.value || 'ROCAMXX/PLDROCAMXX';
+  const members = $$('[data-type="reportPerson"] input').map(input => input.value.trim()).filter(Boolean);
+  const composition = members.length ? members.join(', ') : '[composição da equipe]';
+  const continuation = $('#occurrenceOperationCheck').checked
+    ? `dando continuidade à ${operationText(form.elements.occurrenceOperationName.value || 'operação X').toLocaleLowerCase('pt-BR')}`
+    : 'durante o serviço ordinário';
+  const history = form.elements.history;
+  const generated = `Seguindo as determinações do Comandante do BPROCAM, MAJOR MARCONI, ${continuation}, quando, no dia ${date}, por volta das ${time}h, a equipe ${prefix}, composta por ${composition}, durante serviço de motopatrulhamento`;
+  if (!history.dataset.historyEdited && (!history.value || history.value === history.dataset.historySeed)) {
+    history.value = generated;
+    history.dataset.historySeed = generated;
+    $('#charCount').textContent = generated.length;
+  }
 }
 
 function addRow(type, data = []) {
@@ -557,7 +634,7 @@ function ensureEmpty(type) {
   const list = $(`#${type}List`);
   if (!list.children.length) list.innerHTML = '<div class="empty-row">Nenhum registro adicionado</div>';
 }
-['nature','person','victim','material'].forEach(ensureEmpty);
+['nature','person','victim','material','materialRecovered','support'].forEach(ensureEmpty);
 $$('[data-add]').forEach(btn => btn.addEventListener('click', () => { addRow(btn.dataset.add); $(`#${btn.dataset.add}List input:last-of-type, #${btn.dataset.add}List select:last-of-type`)?.focus(); }));
 
 function addServicePerson(value = '') {
@@ -574,10 +651,14 @@ function addPersonToList(listId, type, value = '') {
   const row = document.createElement('div');
   row.className = 'repeat-row single service-person-row';
   row.dataset.type = type;
-  row.innerHTML = `<span class="person-order">${list.children.length + 1}</span><input aria-label="Policial" placeholder="SGT ROBERTO" value="${value.toLocaleUpperCase('pt-BR')}"><button type="button" class="remove-btn" aria-label="Remover">×</button>`;
+  const examples = ['SGT ALPHA', 'CB BRAVO', 'SD CHARLE'];
+  const placeholder = (type === 'servicePerson' || type === 'reportPerson')
+    ? examples[list.children.length % examples.length]
+    : 'Nome do policial';
+  row.innerHTML = `<span class="person-order">${list.children.length + 1}</span><input aria-label="Policial" placeholder="${placeholder}" value="${type === 'servicePerson' ? value.toLocaleUpperCase('pt-BR') : value}"><button type="button" class="remove-btn" aria-label="Remover">×</button>`;
   list.append(row);
   $('input', row).addEventListener('input', event => {
-    event.target.value = event.target.value.toLocaleUpperCase('pt-BR');
+    if (type === 'servicePerson') event.target.value = event.target.value.toLocaleUpperCase('pt-BR');
     updatePreview();
   });
   $('.remove-btn', row).addEventListener('click', () => { row.remove(); renumberPeople(listId, type); updatePreview(); });
@@ -597,7 +678,8 @@ function addStatReference(statRow) {
   const list = $('.stat-references', statRow);
   const line = document.createElement('div');
   line.className = 'stat-reference-row';
-  line.innerHTML = `<input class="stat-reference" placeholder="Número do documento"><button type="button" class="remove-btn" aria-label="Remover número">×</button>`;
+  const hint = $('.stat-reference-head > span', statRow).textContent;
+  line.innerHTML = `<input class="stat-reference" aria-label="${hint}" placeholder="${hint}"><button type="button" class="remove-btn" aria-label="Remover detalhe">×</button>`;
   list.append(line);
   syncStatQuantity(statRow);
   $('input', line).addEventListener('input', updatePreview);
@@ -616,19 +698,25 @@ function createServiceStats() {
     const row = document.createElement('div');
     row.className = 'stat-row';
     row.dataset.stat = key;
-    row.innerHTML = `<div class="stat-main"><label class="stat-toggle"><input type="checkbox" class="stat-check"><span></span><b>${label}</b></label><div class="stat-value" hidden><label>Quantidade<input type="number" min="${hasReferences ? '0' : '1'}" class="stat-quantity" value="${hasReferences ? '0' : '1'}" ${hasReferences ? 'readonly aria-label="Quantidade calculada automaticamente"' : ''}></label></div></div>${hasReferences ? `<div class="stat-documents" hidden><div class="stat-reference-head"><span>Números correspondentes</span><button type="button" class="add-btn stat-add">＋ Adicionar número</button></div><div class="stat-references"></div></div>` : ''}`;
+    const detailHint = ({
+      firearms: 'Modelo da arma', drugs: 'Tipo e peso em g ou kg', recovered: 'Modelo e ano de fabricação',
+      phones: 'Modelo do celular', tco: 'Número CICC', bo: 'Número CICC e B.O.',
+      ait: 'Artigo e inciso de cada multa'
+    })[key];
+    const supportsDetails = Boolean(hasReferences || detailHint);
+    row.innerHTML = `<div class="stat-main"><label class="stat-toggle"><input type="checkbox" class="stat-check"><span></span><b>${label}</b></label><div class="stat-value" hidden><label>Quantidade<input type="number" min="1" class="stat-quantity" value="1"></label></div></div>${supportsDetails ? `<div class="stat-documents" hidden><div class="stat-reference-head"><span>${detailHint || 'Números CICC'}</span><button type="button" class="add-btn stat-add">＋ Adicionar detalhe</button></div><div class="stat-references"></div></div>` : ''}`;
     $('#serviceStats').append(row);
     const checkbox = $('.stat-check', row);
     checkbox.addEventListener('change', () => {
       $('.stat-value', row).hidden = !checkbox.checked;
-      if (hasReferences) {
+      if (supportsDetails) {
         $('.stat-documents', row).hidden = !checkbox.checked;
         if (checkbox.checked && !$('.stat-reference', row)) addStatReference(row);
       }
       updatePreview();
     });
     $('.stat-quantity', row).addEventListener('input', updatePreview);
-    if (hasReferences) $('.stat-add', row).addEventListener('click', () => addStatReference(row));
+    if (supportsDetails) $('.stat-add', row).addEventListener('click', () => addStatReference(row));
   });
 }
 
@@ -707,8 +795,13 @@ function applyReportType(type) {
   $('#victimDivider').hidden = !isOccurrence;
   $('#materialSection').hidden = isTraffic;
   $('#materialDivider').hidden = isTraffic;
+  $('#recoveredMaterialSection').hidden = !isOccurrence;
+  $('#recoveredMaterialDivider').hidden = !isOccurrence;
+  $('#supportSection').hidden = !isOccurrence;
+  $('#supportDivider').hidden = !isOccurrence;
   $('#serviceDetails').hidden = !isService;
   $('#standardTeamDetails').hidden = isService;
+  $('#teamDivider').hidden = !isOccurrence;
   $('#standardHistoryFields').hidden = isService;
   $('#standardOperationField').hidden = true;
   $('#occurrenceOperationControl').hidden = !isOccurrence;
@@ -724,12 +817,14 @@ function applyReportType(type) {
   form.elements.operation.required = false;
   form.elements.operation.placeholder = 'Digite ordinário ou o nome da operação';
   $('#operationHelp').textContent = '“Ordinário” será exibido como serviço ordinário. Outros nomes serão precedidos por OPERAÇÃO.';
-  form.elements.history.placeholder = isTraffic ? 'Ex.: Em patrulhamento na zona Centro Sul, no bairro Centro, a equipe deparou-se com...' : 'Ex.: Durante patrulhamento, a equipe visualizou um indivíduo em atitude suspeita...';
+  form.elements.history.placeholder = isTraffic ? 'Ex.: Em patrulhamento na zona Centro Sul, no bairro Centro, a equipe deparou-se com...' : 'Continue o relato objetivo do fato e do encaminhamento...';
   ['street', 'district', 'city'].forEach(name => form.elements[name].required = !isService);
   $('.hero h1', $('#reportEditor')).innerHTML = `${config.title.replace('RELATÓRIO DE ', 'Relatório de ').toLocaleLowerCase('pt-BR').replace(/^./, c => c.toUpperCase())}.<br><em>Claro e padronizado.</em>`;
   $('#heroDescription').textContent = `Preencha os dados do relatório de ${config.noun} e gere um texto revisado e pronto para compartilhar.`;
   form.reset();
-  ['nature','person','victim','material'].forEach(t => { $(`#${t}List`).innerHTML = ''; ensureEmpty(t); });
+  delete form.elements.history.dataset.historyEdited;
+  delete form.elements.history.dataset.historySeed;
+  ['nature','person','victim','material','materialRecovered','support'].forEach(t => { $(`#${t}List`).innerHTML = ''; ensureEmpty(t); });
   $('#servicePersonList').innerHTML = '';
   renumberServicePeople();
   $('#reportPersonList').innerHTML = '';
@@ -792,6 +887,7 @@ $('#backBtn').addEventListener('click', () => showPage(page - 1));
 $$('.step').forEach(s => s.addEventListener('click', () => showPage(+s.dataset.step)));
 form.addEventListener('input', e => {
   if (e.target.name === 'history') {
+    e.target.dataset.historyEdited = 'true';
     delete e.target.dataset.aiGenerated;
     $('#charCount').textContent = e.target.value.length;
   }
@@ -814,6 +910,7 @@ form.addEventListener('focusout', e => {
     updatePreview();
     return;
   }
+  if (field.closest('[data-type="reportPerson"]') && reportType === 'occurrence') return;
   const isPrisoner = field.closest('[data-type="person"]');
   const isException = isPrisoner || field.name === 'history' || field.name === 'serviceLocation';
   if (isException || !field.value.trim()) return;
